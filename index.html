@@ -876,5 +876,27 @@ a{color:#1F4E79}a:hover{color:#163A5C}
   document.getElementById('s-nullstill').addEventListener('click', function(){ document.getElementById('s-kommentar').value = ''; setTimeout(settMnd, 0); });
 })();
 </script>
+<div id="nyversjon" role="status" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#FFF176;color:#1C2430;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;text-align:center;font:600 15px/1.4 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer">Boligskolen er oppdatert. Trykk her for å laste inn på nytt.</div>
+<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 10.12.2026 kl. 15.38.</p>
+<script>
+(function () {
+  var STEMPEL = "20261210153817";
+  var stripe = document.getElementById('nyversjon'), sist = 0, ny = null;
+  function sjekk() {
+    if (ny || Date.now() - sist < 60000) return;
+    sist = Date.now();
+    fetch(location.pathname + '?sjekk=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+      var m = t.match(/var STEMPEL = "(\d+)"/);
+      if (m && m[1] !== STEMPEL) { ny = m[1]; stripe.style.display = 'block'; }
+    }).catch(function () {});
+  }
+  stripe.addEventListener('click', function () { location.replace(location.pathname + '?v=' + encodeURIComponent(ny || Date.now()) + location.hash); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') sjekk(); });
+  window.addEventListener('focus', sjekk);
+  window.addEventListener('pageshow', sjekk);
+  setInterval(sjekk, 600000);
+  setTimeout(sjekk, 5000);
+})();
+</script>
 </body>
 </html>
