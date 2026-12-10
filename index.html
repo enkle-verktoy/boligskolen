@@ -34,6 +34,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 #utskrift .liten{font-size:9pt;color:#5A6472}
 #utskrift .komm{white-space:pre-wrap;border:1px solid #DDE1E6;padding:3mm;min-height:12mm}
 </style>
+<script>window.BS_EN=false;window.bsT=function(no,en){return window.BS_EN?en:no;};</script>
 </head>
 <body>
 <div class="page" id="oversikt" hidden>
@@ -362,6 +363,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 <main style="max-width: 1120px; margin: 0 auto; padding: 56px 24px 72px; display: flex; flex-direction: column; gap: 48px">
 
 <div style="display: flex; flex-direction: column; gap: 12px; max-width: 760px">
+<div id="bs-sprak" role="group" aria-label="Språk / Language" style="display: flex; align-self: flex-start; margin-bottom: 4px"><button type="button" data-sprak="no" aria-pressed="true" style="min-height: 36px; padding: 0 14px; border: 1px solid #1F4E79; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 6px 0 0 6px">Norsk</button><button type="button" data-sprak="en" aria-pressed="false" style="min-height: 36px; padding: 0 14px; border: 1px solid #1F4E79; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-left: none; border-radius: 0 6px 6px 0">English</button></div>
 <h1 style="margin: 0; font-size: 40px; line-height: 1.2; font-weight: 700">Budsjett og buffer</h1>
 <p style="margin: 0; font-size: 19px; color: #2E3743">Mange setter budsjettet for lavt, fordi de tenker på hva de bruker i en vanlig måned. Her lærer du å sette opp et budsjett slik kommunen gjør det, og ser hvor du selv står før du søker om lån.</p>
 <div><a href="#sjekk" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; background: #1F4E79; color: #FFFFFF; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px">Regn ut budsjettet ditt</a></div>
@@ -735,6 +737,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 <script>
 (function(){
   var box = document.getElementById('sjekk'); if (!box) return;
+  var ALDER_EN = ['0–5 months','6–11 months','1 year','2 years','3 years','4–5 years','6 years','7–9 years','10 years','11–13 years','14 years','15–17 years','18–19 years','20–24 years','25–29 years','30–50 years','51–66 years','67–70 years','Over 70 years'];
   var ALDER = [['0','0–5 måneder'],['0.5','6–11 måneder'],['1','1 år'],['2','2 år'],['3','3 år'],['4','4–5 år'],['6','6 år'],['7','7–9 år'],['10','10 år'],['11','11–13 år'],['14','14 år'],['15','15–17 år'],['18','18–19 år'],['20','20–24 år'],['25','25–29 år'],['30','30–50 år'],['51','51–66 år'],['67','67–70 år'],['71','Over 70 år']];
   // SIFOs referansebudsjett 2026, kroner per måned (Referansebudsjettet_2026_Norsk.xlsx)
   function mat(a,k){ if(a<0.5)return 1065; if(a<1)return 2500; if(a<4)return 2180; if(a<7)return 2585; if(a<11)return 3190;
@@ -750,13 +753,22 @@ a{color:#1F4E79}a:hover{color:#163A5C}
     var n = liste.children.length + 1;
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:center';
-    row.innerHTML = '<span style="min-width:72px;font-weight:600">Person ' + n + '</span>'
-      + '<select data-kjonn aria-label="Kjønn, person ' + n + '" style="' + selStyle + '"><option value="">Kjønn</option><option value="k">Kvinne/jente</option><option value="m">Mann/gutt</option></select>'
-      + '<select data-alder aria-label="Alder, person ' + n + '" style="' + selStyle + '"><option value="">Alder</option>' + ALDER.map(function(x){ return '<option value="' + x[0] + '">' + x[1] + '</option>'; }).join('') + '</select>'
-      + (n > 1 ? '<button type="button" data-fjern style="min-height:44px;padding:0 12px;border:none;background:transparent;color:#1F4E79;font-family:inherit;font-size:15px;text-decoration:underline;cursor:pointer">Fjern</button>' : '');
+    row.innerHTML = '<span style="min-width:72px;font-weight:600"></span>'
+      + '<select data-kjonn style="' + selStyle + '"><option value=""></option><option value="k"></option><option value="m"></option></select>'
+      + '<select data-alder style="' + selStyle + '"><option value=""></option>' + ALDER.map(function(x){ return '<option value="' + x[0] + '"></option>'; }).join('') + '</select>'
+      + (n > 1 ? '<button type="button" data-fjern style="min-height:44px;padding:0 12px;border:none;background:transparent;color:#1F4E79;font-family:inherit;font-size:15px;text-decoration:underline;cursor:pointer"></button>' : '');
     liste.appendChild(row);
+    nummerer();
   }
-  function nummerer(){ Array.prototype.forEach.call(liste.children, function(r,i){ r.firstChild.textContent = 'Person ' + (i+1); }); }
+  function nummerer(){ Array.prototype.forEach.call(liste.children, function(r,i){
+    var n = i + 1, k = r.querySelector('[data-kjonn]'), a = r.querySelector('[data-alder]'), f = r.querySelector('[data-fjern]');
+    r.firstChild.textContent = 'Person ' + n;
+    k.setAttribute('aria-label', bsT('Kjønn, person ','Gender, person ') + n); a.setAttribute('aria-label', bsT('Alder, person ','Age, person ') + n);
+    k.options[0].text = bsT('Kjønn','Gender'); k.options[1].text = bsT('Kvinne/jente','Woman/girl'); k.options[2].text = bsT('Mann/gutt','Man/boy');
+    a.options[0].text = bsT('Alder','Age'); ALDER.forEach(function(x,j){ a.options[j+1].text = window.BS_EN ? ALDER_EN[j] : x[1]; });
+    if (f) f.textContent = bsT('Fjern','Remove');
+  }); }
+  window.bsHusSprak = nummerer;
   function sifo(){
     var p = []; Array.prototype.forEach.call(liste.children, function(r){
       var k = r.querySelector('[data-kjonn]').value, a = r.querySelector('[data-alder]').value;
@@ -788,7 +800,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 (function(){
   var box = document.getElementById('sjekk'); if (!box) return;
   var res = document.getElementById('s-resultat');
-  var kr = function(n){ return 'kr ' + Math.round(n).toLocaleString('nb-NO'); };
+  var kr = function(n){ return bsT('kr ','NOK ') + Math.round(n).toLocaleString('nb-NO'); };
   var num = function(el){ var v = parseFloat(el && String(el.value).replace(/[\s\u00a0\u202f]/g,'')); return isNaN(v) ? null : v; };
   function calc(){
     var lav = [], sumS = 0, sumE = 0, any = false;
@@ -799,20 +811,20 @@ a{color:#1F4E79}a:hover{color:#163A5C}
       if (!eg.hasAttribute('data-faktisk') && a > 0 && b < a * 0.9) lav.push({n: si.getAttribute('aria-label').replace(', SIFO',''), d: a - b});
     });
     var inn = num(document.getElementById('s-inntekt')), bo = num(document.getElementById('s-bo')) || 0, gj = num(document.getElementById('s-gjeld')) || 0, sp = num(document.getElementById('s-spar'));
-    if (!any && inn === null) { res.innerHTML = '<p style="margin:0;color:#3D4654">Fyll inn tallene, så ser du resultatet her.</p>'; return; }
+    if (!any && inn === null) { res.innerHTML = '<p style="margin:0;color:#3D4654">' + bsT('Fyll inn tallene, så ser du resultatet her.','Fill in the figures, and you will see the result here.') + '</p>'; return; }
     var h = [];
     if (any) {
-      h.push('<p style="margin:0"><b>Forbruk etter SIFO:</b> ' + kr(sumS) + ' &nbsp; <b>Ditt forbruk:</b> ' + kr(sumE) + '</p>');
+      h.push('<p style="margin:0"><b>' + bsT('Forbruk etter SIFO:','Spending by SIFO:') + '</b> ' + kr(sumS) + ' &nbsp; <b>' + bsT('Ditt forbruk:','Your spending:') + '</b> ' + kr(sumE) + '</p>');
       if (lav.length) {
-        h.push('<p style="margin:0">Disse postene er satt mer enn 10 prosent lavere enn SIFO:</p><ul style="margin:0;padding-left:20px">' + lav.map(function(x){ return '<li>' + x.n + ': ' + kr(x.d) + ' lavere</li>'; }).join('') + '</ul>');
-        h.push('<p style="margin:0;color:#3D4654">Trykk på postene i tabellen for å se hva de skal dekke, og tenk gjennom om tallet ditt holder gjennom hele året.</p>');
-      } else { h.push('<p style="margin:0">Ingen poster er satt mye lavere enn SIFO.</p>'); }
+        h.push('<p style="margin:0">' + bsT('Disse postene er satt mer enn 10 prosent lavere enn SIFO:','These items are set more than 10 per cent lower than SIFO:') + '</p><ul style="margin:0;padding-left:20px">' + lav.map(function(x){ return '<li>' + x.n + ': ' + kr(x.d) + ' ' + bsT('lavere','lower') + '</li>'; }).join('') + '</ul>');
+        h.push('<p style="margin:0;color:#3D4654">' + bsT('Trykk på postene i tabellen for å se hva de skal dekke, og tenk gjennom om tallet ditt holder gjennom hele året.','Tap the items in the table to see what they should cover, and think about whether your figure holds through the whole year.') + '</p>');
+      } else { h.push('<p style="margin:0">' + bsT('Ingen poster er satt mye lavere enn SIFO.','No items are set much lower than SIFO.') + '</p>'); }
     }
     if (inn !== null) {
       var oE = inn - bo - gj - sumE, oS = inn - bo - gj - sumS;
-      h.push('<p style="margin:0"><b>Overskudd med dine tall:</b> ' + kr(oE) + ' &nbsp; <b>Med SIFOs tall:</b> ' + kr(oS) + '</p>');
-      if (sp !== null && oE - sp > 500) h.push('<p style="margin:0">Overskuddet er ' + kr(oE - sp) + ' høyere enn det du sparer. Det er penger som verken vises som sparing eller som utgift. Ofte betyr det at forbruket i praksis er høyere enn budsjettet viser.</p>');
-      h.push('<p style="margin:0;color:#3D4654">Kjøper du bolig, skal renter og avdrag, felleskostnader og strøm dekkes av det samme overskuddet.</p>');
+      h.push('<p style="margin:0"><b>' + bsT('Overskudd med dine tall:','Surplus with your figures:') + '</b> ' + kr(oE) + ' &nbsp; <b>' + bsT('Med SIFOs tall:','With SIFO figures:') + '</b> ' + kr(oS) + '</p>');
+      if (sp !== null && oE - sp > 500) h.push('<p style="margin:0">' + bsT('Overskuddet er ','The surplus is ') + kr(oE - sp) + bsT(' høyere enn det du sparer. Det er penger som verken vises som sparing eller som utgift. Ofte betyr det at forbruket i praksis er høyere enn budsjettet viser.',' higher than what you save. This is money that shows neither as savings nor as an expense. It often means that actual spending is higher than the budget shows.') + '</p>');
+      h.push('<p style="margin:0;color:#3D4654">' + bsT('Kjøper du bolig, skal renter og avdrag, felleskostnader og strøm dekkes av det samme overskuddet.','If you buy a home, interest and repayments, shared costs and electricity must be covered by the same surplus.') + '</p>');
     }
     res.innerHTML = h.join('');
   }
@@ -827,46 +839,46 @@ a{color:#1F4E79}a:hover{color:#163A5C}
   var box = document.getElementById('sjekk'); if (!box) return;
   var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   var tall = function(v){ v = parseFloat(String(v || '').replace(/[\s  ]/g,'')); return isNaN(v) ? null : v; };
-  var kr = function(n){ return n === null ? '' : 'kr ' + Math.round(n).toLocaleString('nb-NO'); };
+  var kr = function(n){ return n === null ? '' : bsT('kr ','NOK ') + Math.round(n).toLocaleString('nb-NO'); };
   function lag(){
-    var d = new Date(), dato = d.toLocaleDateString('nb-NO', {day:'numeric', month:'long', year:'numeric'});
+    var d = new Date(), dato = d.toLocaleDateString(bsT('nb-NO','en-GB'), {day:'numeric', month:'long', year:'numeric'});
     var mv = document.getElementById('s-maned').value, mnavn = '';
-    if (mv) { var mp = mv.split('-'); mnavn = new Date(+mp[0], +mp[1]-1, 1).toLocaleDateString('nb-NO', {month:'long', year:'numeric'}); }
-    window.__filnavn = 'Budsjett' + (mv ? ' ' + mv : '');
+    if (mv) { var mp = mv.split('-'); mnavn = new Date(+mp[0], +mp[1]-1, 1).toLocaleDateString(bsT('nb-NO','en-GB'), {month:'long', year:'numeric'}); }
+    window.__filnavn = bsT('Budsjett','Budget') + (mv ? ' ' + mv : '');
     var pers = [];
     document.querySelectorAll('#s-personer > div').forEach(function(r, i){
       var k = r.querySelector('[data-kjonn]'), a = r.querySelector('[data-alder]');
       if (k.value && a.value !== '') pers.push(k.options[k.selectedIndex].text + ', ' + a.options[a.selectedIndex].text);
     });
     var fos = +document.getElementById('s-fossil').value, el = +document.getElementById('s-el').value;
-    var biler = []; if (fos) biler.push(fos + ' bensin- eller dieselbil' + (fos > 1 ? 'er' : '')); if (el) biler.push(el + ' elbil' + (el > 1 ? 'er' : ''));
+    var biler = []; if (fos) biler.push(fos + bsT(' bensin- eller dieselbil' + (fos > 1 ? 'er' : ''), ' petrol or diesel car' + (fos > 1 ? 's' : ''))); if (el) biler.push(el + bsT(' elbil' + (el > 1 ? 'er' : ''), ' electric car' + (el > 1 ? 's' : '')));
     var rader = '', sS = 0, sE = 0;
     box.querySelectorAll('[data-sifo]').forEach(function(si){
       var key = si.getAttribute('data-sifo'), eg = box.querySelector('[data-egen="' + key + '"]');
       var a = tall(si.value), b = tall(eg.value); if (!a && b === null) return;
       sS += a || 0; sE += (b === null ? (a || 0) : b);
-      rader += '<tr><td>' + esc((function(th){ var sm = th.querySelector('summary'), nv = th.querySelector('input'); return sm ? sm.textContent : (nv && nv.value.trim() ? nv.value.trim() : 'Annet'); })(si.closest('tr').querySelector('th'))) + '</td><td class="n">' + kr(a) + '</td><td class="n">' + (b === null ? '<span class="liten">som SIFO</span>' : kr(b)) + '</td></tr>';
+      rader += '<tr><td>' + esc((function(th){ var sm = th.querySelector('summary'), nv = th.querySelector('input'); return sm ? sm.textContent : (nv && nv.value.trim() ? nv.value.trim() : bsT('Annet','Other')); })(si.closest('tr').querySelector('th'))) + '</td><td class="n">' + kr(a) + '</td><td class="n">' + (b === null ? '<span class="liten">' + bsT('som SIFO','same as SIFO') + '</span>' : kr(b)) + '</td></tr>';
     });
     var f = function(id){ return tall(document.getElementById(id).value); };
     var inn = f('s-inntekt'), bo = f('s-bo'), gj = f('s-gjeld'), sp = f('s-spar');
     var komm = document.getElementById('s-kommentar').value.trim();
-    var h = '<h1>Mitt budsjett' + (mnavn ? ' for ' + esc(mnavn) : '') + '</h1><div class="liten">Laget ' + esc(dato) + ' i Boligskolen, Boligkontoret i Lørenskog kommune (utkast). Alle beløp er per måned.</div>';
-    h += '<h2>Husstanden</h2><div>' + (pers.length ? pers.map(esc).join('<br>') : 'Ikke fylt ut') + (biler.length ? '<br>' + biler.join(', ') : '') + '</div>';
-    h += '<h2>Inntekter og faste utgifter</h2><table>'
-      + '<tr><td>Inntekt etter skatt</td><td class="n">' + kr(inn) + '</td></tr>'
-      + '<tr><td>Boutgifter i dag</td><td class="n">' + kr(bo) + '</td></tr>'
-      + '<tr><td>Betaling på gjeld</td><td class="n">' + kr(gj) + '</td></tr>'
-      + '<tr><td>Det du sparer</td><td class="n">' + kr(sp) + '</td></tr></table>';
-    if (rader) h += '<h2>Forbruk</h2><table><tr><th>Post</th><th class="n">SIFO 2026</th><th class="n">Ditt tall</th></tr>' + rader
-      + '<tr class="sum"><td>Sum forbruk</td><td class="n">' + kr(sS) + '</td><td class="n">' + kr(sE) + '</td></tr></table>';
-    h += '<h2>Resultat</h2><div>' + document.getElementById('s-resultat').innerHTML + '</div>';
-    h += '<h2>Kommentarer</h2><div class="komm">' + (komm ? esc(komm) : '') + '</div>';
-    h += '<p class="liten" style="margin-top:6mm">SIFO-tallene er hentet fra SIFOs referansebudsjett for 2026 (OsloMet). Oversikten gir bare en pekepinn. Det er alltid en konkret vurdering av søknaden som avgjør.</p>';
+    var h = '<h1>' + bsT('Mitt budsjett','My budget') + (mnavn ? ' ' + bsT('for','for') + ' ' + esc(mnavn) : '') + '</h1><div class="liten">' + bsT('Laget ','Made ') + esc(dato) + bsT(' i Boligskolen, Boligkontoret i Lørenskog kommune (utkast). Alle beløp er per måned.',' in Boligskolen, the Housing Office in Lørenskog municipality (draft). All amounts are per month.') + '</div>';
+    h += '<h2>' + bsT('Husstanden','Household') + '</h2><div>' + (pers.length ? pers.map(esc).join('<br>') : bsT('Ikke fylt ut','Not filled in')) + (biler.length ? '<br>' + biler.join(', ') : '') + '</div>';
+    h += '<h2>' + bsT('Inntekter og faste utgifter','Income and fixed expenses') + '</h2><table>'
+      + '<tr><td>' + bsT('Inntekt etter skatt','Income after tax') + '</td><td class="n">' + kr(inn) + '</td></tr>'
+      + '<tr><td>' + bsT('Boutgifter i dag','Housing costs today') + '</td><td class="n">' + kr(bo) + '</td></tr>'
+      + '<tr><td>' + bsT('Betaling på gjeld','Debt repayments') + '</td><td class="n">' + kr(gj) + '</td></tr>'
+      + '<tr><td>' + bsT('Det du sparer','What you save') + '</td><td class="n">' + kr(sp) + '</td></tr></table>';
+    if (rader) h += '<h2>' + bsT('Forbruk','Spending') + '</h2><table><tr><th>' + bsT('Post','Item') + '</th><th class="n">SIFO 2026</th><th class="n">' + bsT('Ditt tall','Your figure') + '</th></tr>' + rader
+      + '<tr class="sum"><td>' + bsT('Sum forbruk','Total spending') + '</td><td class="n">' + kr(sS) + '</td><td class="n">' + kr(sE) + '</td></tr></table>';
+    h += '<h2>' + bsT('Resultat','Result') + '</h2><div>' + document.getElementById('s-resultat').innerHTML + '</div>';
+    h += '<h2>' + bsT('Kommentarer','Comments') + '</h2><div class="komm">' + (komm ? esc(komm) : '') + '</div>';
+    h += '<p class="liten" style="margin-top:6mm">' + bsT('SIFO-tallene er hentet fra SIFOs referansebudsjett for 2026 (OsloMet). Oversikten gir bare en pekepinn. Det er alltid en konkret vurdering av søknaden som avgjør.','The SIFO figures are taken from the SIFO reference budget for 2026 (OsloMet). The overview only gives an indication. A specific assessment of the application always decides.') + '</p>';
     document.getElementById('utskrift').innerHTML = h;
   }
   document.getElementById('s-pdf').addEventListener('click', function(){
     lag(); document.body.classList.add('skriver');
-    var tittel = document.title; document.title = window.__filnavn || 'Budsjett';
+    var tittel = document.title; document.title = window.__filnavn || bsT('Budsjett','Budget');
     var ferdig = function(){ document.body.classList.remove('skriver'); document.title = tittel; window.removeEventListener('afterprint', ferdig); };
     window.addEventListener('afterprint', ferdig);
     window.print();
@@ -876,11 +888,50 @@ a{color:#1F4E79}a:hover{color:#163A5C}
   document.getElementById('s-nullstill').addEventListener('click', function(){ document.getElementById('s-kommentar').value = ''; setTimeout(settMnd, 0); });
 })();
 </script>
+<script>
+(function(){
+  var side = document.getElementById('budsjett'); if (!side) return;
+  var EN = {"Internt utkast, ikke publisert av Lørenskog kommune.": "Internal draft, not published by Lørenskog municipality.", "Skisse fra Boligkontoret, november 2026, for intern drøfting. Innhold, tall og lenker er ikke kvalitetssikret.": "Sketch from the Housing Office, November 2026, for internal discussion. Content, figures and links have not been quality-checked.", "Lørenskog kommune": "Lørenskog municipality", "Bolig": "Housing", "Startlån og tilskudd": "Start-up loans and grants", "Kommunal bolig": "Municipal housing", "Kontakt": "Contact", "Oversikt": "Overview", "Veiviser": "Guide", "Budsjett og buffer": "Budget and buffer", "Hva vurderer vi?": "What do we assess?", "Gjeld": "Debt", "Mange setter budsjettet for lavt, fordi de tenker på hva de bruker i en vanlig måned. Her lærer du å sette opp et budsjett slik kommunen gjør det, og ser hvor du selv står før du søker om lån.": "Many people set their budget too low because they think about what they spend in an ordinary month. Here you learn to set up a budget the way the municipality does, and see where you stand before you apply for a loan.", "Regn ut budsjettet ditt": "Calculate your budget", "Vi tar utgangspunkt i SIFOs referansebudsjett, som viser hva det koster å leve et nøkternt, men vanlig liv. Det tar et par minutter, og tallene lagres ikke.": "We use the SIFO reference budget as our starting point. It shows what it costs to live a modest but ordinary life. It takes a couple of minutes, and the figures are not stored.", "Hva som kommer inn, og hva som går ut": "What comes in, and what goes out", "Inntekter": "Income", "Lønn etter skatt": "Salary after tax", "Varige ytelser, for eksempel uføretrygd": "Permanent benefits, for example disability benefit", "Barnetrygd og bidrag": "Child benefit and child support", "Utgifter": "Expenses", "Boutgifter: husleie i dag, renter og avdrag, felleskostnader og strøm som eier": "Housing costs: rent today, or interest and repayments, shared costs and electricity as an owner", "Forbruket ditt (SIFO)": "Your living expenses (SIFO)", "Betaling på gjeld": "Debt repayments", "Boutgiftene og gjelden er faste beløp som er lette å se. Resten av livet ligger i forbruket: mat, klær, fritid, tannlege og det som går i stykker. Det du ikke setter av penger til der, må tas fra noe annet når regningen kommer. Over mange år er det dette som avgjør om du klarer å betale for boligen.": "Housing costs and debt are fixed amounts that are easy to see. The rest of life is in your living expenses: food, clothes, leisure, the dentist and things that break. Whatever you do not set money aside for there must be taken from something else when the bill arrives. Over many years, this is what decides whether you can pay for your home.", "Dette er ikke med i referansebudsjettet": "Not included in the reference budget", "Boutgifter som husleie, renter og avdrag, felleskostnader, strøm og oppvarming, boligforsikring og kommunale avgifter. Heller ikke gjeld, restskatt, pengeoverføringer eller andre faste trekk. Dette kommer i tillegg, og det er her forskjellen på å leie og å eie blir tydelig. Det som ikke står i budsjettet, må dekkes av overskuddet.": "Housing costs such as rent, interest and repayments, shared costs, electricity and heating, home insurance and municipal charges. Nor debt, back tax, money transfers or other fixed deductions. These come on top, and this is where the difference between renting and owning becomes clear. Anything not in the budget must be covered by the surplus.", "Et budsjett for hele året, ikke for én måned": "A budget for the whole year, not for one month", "SIFOs referansebudsjett er et langtidsbudsjett. Mange utgifter kommer sjelden, som klær, møbler eller tannlege, men de må kunne betales når de kommer. I månedene du ikke bruker pengene på en post, er tanken at du setter dem til side.": "The SIFO reference budget is a long-term budget. Many expenses come rarely, such as clothes, furniture or the dentist, but they must be paid when they come. In the months you do not spend the money on an item, the idea is that you set it aside.", "Bruker du hele beløpet på en post hver måned, bør du sette den litt høyere. Bruker du for eksempel 14 000 kroner på mat i måneden, bør posten stå på minst 15 000. Da har du 12 000 kroner i året til bursdager, høytider og andre ekstra utgifter.": "If you spend the whole amount on an item every month, you should set it a little higher. If, for example, you spend NOK 14,000 on food a month, the item should be at least 15,000. Then you have NOK 12,000 a year for birthdays, holidays and other extra expenses.", "Som boligeier må postene for husholdningsartikler og møbler også dekke det uforutsette, som at vaskemaskinen eller kjøleskapet ryker, eller at du trenger rørlegger eller elektriker. Setter du forbruket for lavt i budsjettet, ser økonomien bedre ut enn den er, og du står uten buffer når de virkelige kostnadene kommer.": "As a homeowner, the items for household goods and furniture must also cover the unexpected, such as the washing machine or fridge breaking down, or needing a plumber or electrician. If you set your spending too low in the budget, your finances look better than they are, and you have no buffer when the real costs come.", "Sjekk budsjettet ditt": "Check your budget", "Velg hvem som bor i husstanden, så fyller kalkulatoren inn SIFOs tall for 2026. Skriv inn det du selv har tenkt å føre opp ved siden av. Alle beløp er per måned. Mange setter postene lavere enn SIFO fordi de tenker på hva de bruker i en vanlig måned. Trykk på en post for å se hva den skal dekke.": "Choose who lives in the household, and the calculator fills in the SIFO figures for 2026. Enter your own figures next to them. All amounts are per month. Many people set the items lower than SIFO because they think about what they spend in an ordinary month. Tap an item to see what it should cover.", "Tallene blir bare regnet ut her på skjermen. De lagres ikke og sendes ikke noe sted.": "The figures are only calculated here on the screen. They are not stored or sent anywhere.", "Måned budsjettet gjelder": "Month the budget applies to", "Husstanden din": "Your household", "+ Legg til person": "+ Add person", "Bensin- eller dieselbiler": "Petrol or diesel cars", "Elbiler": "Electric cars", "Tallene er hentet fra": "The figures are taken from", "SIFOs referansebudsjett for 2026": "the SIFO reference budget for 2026", ", OsloMet. Barnehage og SFO/AKS fyller du inn selv, fordi prisen avhenger av inntekt og plass.": ", OsloMet. You fill in kindergarten and after-school care yourself, because the price depends on income and type of place.", "Hvor finner du ditt eget tall?": "Where do you find your own figure?", "Se på hva du faktisk har brukt de siste to månedene. Bankappen sorterer ofte kjøpene i kategorier. Husk også kontantkjøp og Vipps. Regnestykket skal gå opp: det som kommer inn, minus alt som går ut, skal stemme med det du har spart og det som står igjen på konto. Et lavt forbruk er en styrke når det er reelt, og da synes det som sparing. Er det bare lavt i budsjettet, holder det ikke over tid.": "Look at what you have actually spent over the last two months. Your banking app often sorts purchases into categories. Remember cash and Vipps payments too. The sums must add up: what comes in, minus everything that goes out, should match what you have saved and what is left in your account. Low spending is a strength when it is real, and then it shows as savings. If it is only low in the budget, it will not hold over time.", "Vil du følge med på forbruket over tid, kan du": "If you want to follow your spending over time, you can", "laste ned et regneark (Excel)": "download a spreadsheet (Excel)", "og føre det du får inn og bruker, måned for måned.": "and record what you receive and spend, month by month.", "Post": "Item", "SIFO": "SIFO", "Ditt tall": "Your figure", "Mat og drikke": "Food and drink", "Hele dagsbehovet for mat og drikke når all mat lages hjemme. Alle måltider og matpakker, vanlig helgekos og ekstra utgifter til høytider og feiringer.": "All daily food and drink when all food is made at home. All meals and packed lunches, ordinary weekend treats and extra costs for holidays and celebrations.", "Klær og sko": "Clothes and shoes", "Alle klær og sko gjennom året for hele husstanden: yttertøy, sko i flere størrelser til barn, treningstøy og klær til formelle anledninger. Dette er en årsutgift som er fordelt på tolv måneder.": "All clothes and shoes through the year for the whole household: outerwear, shoes in several sizes for children, sportswear and clothes for formal occasions. This is a yearly expense spread over twelve months.", "Personlig pleie": "Personal care", "Hygieneartikler, frisør, pleieprodukter og ett tannlegebesøk i året for hver i husstanden. Tannlege for voksne er ofte en stor enkeltutgift.": "Hygiene products, hairdresser, care products and one dental visit a year for each person in the household. The dentist is often a large single expense for adults.", "Lek og fritid": "Play and leisure", "Leker, sykler, sportsutstyr, bøker, kino, kultur og fritidsaktiviteter med kontingent og utstyr. Posten skal gi rom for at barn kan være med på aktiviteter på lik linje med andre barn, også når de blir eldre og aktivitetene blir dyrere.": "Toys, bicycles, sports equipment, books, cinema, culture and leisure activities with fees and equipment. The item should allow children to take part in activities on an equal footing with other children, also as they get older and activities get more expensive.", "Reise (kollektivt)": "Travel (public transport)", "Kollektivkort for husstanden. Reiser du lite kollektivt, for eksempel fordi du bruker bil, kan posten settes ned. Beløpet bør vise det du faktisk bruker.": "Public transport passes for the household. If you rarely use public transport, for example because you drive, the item can be reduced. The amount should show what you actually spend.", "Husholdningsartikler, møbler og andre dagligvarer": "Household goods, furniture and other daily necessities", "Kjøkkenutstyr, rengjøringsartikler, tekstiler, lamper, møbler og utskifting når noe blir slitt, også hvitevarer som kjøleskap og vaskemaskin. Vedlikehold av selve boligen, som rørlegger og elektriker, er ikke med i SIFO. Som eier bør du bake det inn her, eller dekke det av overskuddet.": "Kitchen equipment, cleaning products, textiles, lamps, furniture and replacement when things wear out, including appliances such as the fridge and washing machine. Maintenance of the home itself, such as a plumber or electrician, is not included in SIFO. As an owner, you should build it in here, or cover it from the surplus.", "Telefon og mediebruk": "Phone and media", "Mobilabonnement, internett, innboforsikring, strømmetjenester og aviser. En telefon som må erstattes, skal også dekkes her.": "Mobile subscription, internet, contents insurance, streaming services and newspapers. A phone that must be replaced should also be covered here.", "Barnehage og SFO/AKS": "Kindergarten and after-school care", "Settes til det du faktisk betaler i kommunen. Her er det riktig å justere opp eller ned.": "Set this to what you actually pay in the municipality. Here it is right to adjust up or down.", "Bil": "Car", "Drivstoff, forsikring, årsavgift, bompenger, slitedeler og avsetning til EU-kontroll og enkel service. Større verkstedregninger er ikke med.": "Fuel, insurance, annual fee, road tolls, wear parts and setting aside for the roadworthiness test and basic servicing. Larger repair bills are not included.", "Faste utgifter som ikke passer i postene over": "Fixed expenses that do not fit the items above", "Inntekt etter skatt": "Income after tax", "Alt som kommer inn hver måned": "Everything that comes in each month", "Boutgifter i dag": "Housing costs today", "Husleie, strøm og lignende": "Rent, electricity and similar", "Forbrukslån, kredittkort, studielån": "Consumer loans, credit cards, student loans", "Det du sparer": "What you save", "Det som faktisk settes av hver måned": "What is actually set aside each month", "Kommentarer": "Comments", "For eksempel hvorfor en post er lavere eller høyere enn SIFO, eller utgifter som kommer sjelden": "For example why an item is lower or higher than SIFO, or expenses that come rarely", "Fyll inn tallene, så ser du resultatet her.": "Fill in the figures, and you will see the result here.", "Lagre budsjettet som PDF": "Save the budget as PDF", "Tøm skjemaet": "Clear the form", "Velg «Lagre som PDF» i vinduet som åpnes. PDF-en lages på din egen enhet og sendes ikke noe sted.": "Choose “Save as PDF” in the window that opens. The PDF is made on your own device and is not sent anywhere.", "Sjekken gir bare en pekepinn. Det er alltid en konkret vurdering av din søknad som avgjør.": "The check only gives an indication. A specific assessment of your application always decides.", "Kort oppsummert": "In short", "SIFO dekker vanlige og nødvendige utgifter gjennom hele året, ikke bare det du bruker denne måneden.": "SIFO covers ordinary and necessary expenses through the whole year, not just what you spend this month.", "Mange utgifter kommer sjelden. Penger du ikke bruker en måned, bør settes av til månedene utgiftene kommer.": "Many expenses come rarely. Money you do not spend one month should be set aside for the months the expenses come.", "Setter du postene for lavt, ser overskuddet større ut enn det er, og du står uten buffer når de virkelige utgiftene kommer.": "If you set the items too low, the surplus looks bigger than it is, and you have no buffer when the real expenses come.", "Er forbruket ditt faktisk lavere enn SIFO, bør det synes som sparing.": "If your spending really is lower than SIFO, it should show as savings.", "Strøm og oppvarming kommer i tillegg hvis det ikke er med i felleskostnadene.": "Electricity and heating come on top if they are not included in the shared costs.", "Hvorfor du trenger mer buffer som eier": "Why you need a bigger buffer as an owner", "Når du leier, er det utleier som betaler når noe går i stykker. Når du eier, er det deg. Derfor er det viktig å ha penger satt av før du kjøper.": "When you rent, the landlord pays when something breaks. When you own, you do. That is why you need money set aside before you buy.", "Hva skjer?": "What happens?", "Som leietaker": "As a tenant", "Som eier": "As an owner", "Vaskemaskinen eller varmtvannsberederen går i stykker": "The washing machine or water heater breaks down", "Utleier ordner det, hvis det følger med boligen": "The landlord fixes it, if it comes with the home", "Du betaler selv": "You pay yourself", "Renten går opp": "Interest rates go up", "Husleien kan øke, men ofte bare én gang i året": "The rent may increase, but often only once a year", "Lånet blir dyrere med en gang": "The loan becomes more expensive at once", "Borettslaget pusser opp": "The housing cooperative renovates", "Ikke ditt ansvar": "Not your responsibility", "Felleskostnadene kan øke": "Shared costs may increase", "Noe må males, skiftes eller fikses": "Something must be painted, replaced or fixed", "Utleier tar det meste": "The landlord does most of it", "Du tar det selv": "You do it yourself", "Slik bygger du en buffer": "How to build a buffer", "Sett av et fast beløp hver måned, rett etter at lønn eller trygd kommer inn.": "Set aside a fixed amount every month, right after your salary or benefit comes in.", "Bruk en egen konto som du ikke har kort til.": "Use a separate account that you have no card for.", "Start smått. Det viktigste er at du gjør det hver måned.": "Start small. What matters most is that you do it every month.", "Vil du ha hjelp til å sette opp budsjettet? Start med budsjettmalen og informasjonen om økonomi på nav.no.": "Would you like help setting up your budget? Start with the budget template and the information about finances on nav.no.", "Få hjelp med budsjettet": "Get help with your budget", "Hovedmeny": "Main menu", "Veien til egen bolig": "The road to a home of your own", "Fyll inn": "Fill in", "Annet: skriv hva": "Other: write what", "Annet, hva posten gjelder": "Other, what the item is for", "Annet": "Other", "Mat og drikke, SIFO": "Food and drink, SIFO", "Mat og drikke, ditt tall": "Food and drink, your figure", "Klær og sko, SIFO": "Clothes and shoes, SIFO", "Klær og sko, ditt tall": "Clothes and shoes, your figure", "Personlig pleie, SIFO": "Personal care, SIFO", "Personlig pleie, ditt tall": "Personal care, your figure", "Lek og fritid, SIFO": "Play and leisure, SIFO", "Lek og fritid, ditt tall": "Play and leisure, your figure", "Reise (kollektivt), SIFO": "Travel (public transport), SIFO", "Reise (kollektivt), ditt tall": "Travel (public transport), your figure", "Husholdningsartikler, møbler og andre dagligvarer, SIFO": "Household goods, furniture and other daily necessities, SIFO", "Husholdningsartikler, møbler og andre dagligvarer, ditt tall": "Household goods, furniture and other daily necessities, your figure", "Telefon og mediebruk, SIFO": "Phone and media, SIFO", "Telefon og mediebruk, ditt tall": "Phone and media, your figure", "Barnehage og SFO/AKS, SIFO": "Kindergarten and after-school care, SIFO", "Barnehage og SFO/AKS, ditt tall": "Kindergarten and after-school care, your figure", "Bil, SIFO": "Car, SIFO", "Bil, ditt tall": "Car, your figure", "Annet, SIFO": "Other, SIFO", "Annet, ditt tall": "Other, your figure"};
+  var orig = new Map(), origAttr = [];
+  function norm(t){ return t.replace(/\s+/g,' ').trim(); }
+  function oversettStatisk(en){
+    var w = document.createTreeWalker(side, NodeFilter.SHOW_TEXT);
+    var n; while ((n = w.nextNode())) {
+      if (n.parentNode.closest('#s-resultat, #s-personer, #bs-sprak')) continue;
+      if (en) {
+        var key = norm(orig.has(n) ? orig.get(n) : n.nodeValue);
+        if (EN[key]) { if (!orig.has(n)) orig.set(n, n.nodeValue); var m = n.nodeValue.match(/^(\s*)[\s\S]*?(\s*)$/); n.nodeValue = m[1] + EN[key] + m[2]; }
+      } else if (orig.has(n)) { n.nodeValue = orig.get(n); }
+    }
+    side.querySelectorAll('[placeholder],[aria-label]').forEach(function(el){
+      if (el.closest('#s-personer, #bs-sprak')) return;
+      ['placeholder','aria-label'].forEach(function(a){
+        if (!el.hasAttribute(a)) return;
+        var key = 'bs-' + a; if (!el.dataset[key.replace(/-(.)/g,function(_,c){return c.toUpperCase();})]) el.setAttribute('data-' + key, el.getAttribute(a));
+        var o = el.getAttribute('data-' + key);
+        el.setAttribute(a, en && EN[o] ? EN[o] : o);
+      });
+    });
+  }
+  function sett(en){
+    window.BS_EN = en; side.setAttribute('lang', en ? 'en' : 'nb');
+    oversettStatisk(en);
+    var xl = side.querySelector('a[download]'); if (xl) xl.setAttribute('href', en ? 'My-spending.xlsx' : 'Mitt-forbruk.xlsx');
+    if (window.bsHusSprak) window.bsHusSprak();
+    var sj = document.getElementById('sjekk'); if (sj) sj.dispatchEvent(new Event('input'));
+    side.querySelectorAll('#bs-sprak button').forEach(function(b){ var on = (b.getAttribute('data-sprak') === 'en') === en; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.style.background = on ? '#1F4E79' : '#FFFFFF'; b.style.color = on ? '#FFFFFF' : '#1F4E79'; });
+    try { localStorage.setItem('bs-sprak', en ? 'en' : 'no'); } catch (e) {}
+  }
+  side.querySelector('#bs-sprak').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) sett(b.getAttribute('data-sprak') === 'en'); });
+  var start = false; try { start = localStorage.getItem('bs-sprak') === 'en'; } catch (e) {}
+  sett(start);
+})();
+</script>
 <div id="nyversjon" role="status" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#FFF176;color:#1C2430;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;text-align:center;font:600 15px/1.4 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer">Boligskolen er oppdatert. Trykk her for å laste inn på nytt.</div>
-<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 10.12.2026 kl. 15.39.</p>
+<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 10.12.2026 kl. 15.53.</p>
 <script>
 (function () {
-  var STEMPEL = "20261210153911";
+  var STEMPEL = "20261210155343";
   var stripe = document.getElementById('nyversjon'), sist = 0, ny = null;
   function sjekk() {
     if (ny || Date.now() - sist < 60000) return;
