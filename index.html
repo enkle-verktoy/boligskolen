@@ -407,6 +407,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 <p style="margin: 0; color: #3D4654">Velg hvem som bor i husstanden, så fyller kalkulatoren inn SIFOs tall for 2026. Skriv inn det du selv har tenkt å føre opp ved siden av. Alle beløp er per måned. Mange setter postene lavere enn SIFO fordi de tenker på hva de bruker i en vanlig måned. Trykk på en post for å se hva den skal dekke.</p>
 <p style="margin: 0; font-size: 15px; color: #5A6472">Tallene blir bare regnet ut her på skjermen. De lagres ikke og sendes ikke noe sted.</p>
 </div>
+<label style="display: flex; flex-direction: column; gap: 4px; align-self: flex-start; font-weight: 600">Måned budsjettet gjelder<input type="month" id="s-maned" style="min-height: 44px; padding: 8px 10px; border: 1px solid #A9B1BC; border-radius: 6px; font-family: inherit; font-size: 16px; background: #FFFFFF"></label>
 <div id="s-hus" style="display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #F7F7F5; border-radius: 12px">
 <h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600">Husstanden din</h3>
 <div id="s-personer" style="display: flex; flex-direction: column; gap: 10px"></div>
@@ -420,6 +421,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 <div style="display: flex; flex-direction: column; gap: 6px; max-width: 820px">
 <h3 style="margin: 0; font-size: 19px; line-height: 1.35; font-weight: 600">Hvor finner du ditt eget tall?</h3>
 <p style="margin: 0; color: #3D4654">Se på hva du faktisk har brukt de siste to månedene. Bankappen sorterer ofte kjøpene i kategorier. Husk også kontantkjøp og Vipps. Regnestykket skal gå opp: det som kommer inn, minus alt som går ut, skal stemme med det du har spart og det som står igjen på konto. En oversikt som går opp, er mer verdt enn en som viser lavt forbruk.</p>
+<p style="margin: 0; color: #3D4654">Vil du følge med på forbruket over tid, kan du <a href="Mitt-forbruk.xlsx" download>laste ned et regneark (Excel)</a> og føre det du får inn og bruker, måned for måned.</p>
 </div>
 <div style="overflow-x: auto">
 <table style="width: 100%; min-width: 560px; border-collapse: collapse; font-size: 16px; line-height: 1.4">
@@ -828,6 +830,9 @@ a{color:#1F4E79}a:hover{color:#163A5C}
   var kr = function(n){ return n === null ? '' : 'kr ' + Math.round(n).toLocaleString('nb-NO'); };
   function lag(){
     var d = new Date(), dato = d.toLocaleDateString('nb-NO', {day:'numeric', month:'long', year:'numeric'});
+    var mv = document.getElementById('s-maned').value, mnavn = '';
+    if (mv) { var mp = mv.split('-'); mnavn = new Date(+mp[0], +mp[1]-1, 1).toLocaleDateString('nb-NO', {month:'long', year:'numeric'}); }
+    window.__filnavn = 'Budsjett' + (mv ? ' ' + mv : '');
     var pers = [];
     document.querySelectorAll('#s-personer > div').forEach(function(r, i){
       var k = r.querySelector('[data-kjonn]'), a = r.querySelector('[data-alder]');
@@ -845,7 +850,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
     var f = function(id){ return tall(document.getElementById(id).value); };
     var inn = f('s-inntekt'), bo = f('s-bo'), gj = f('s-gjeld'), sp = f('s-spar');
     var komm = document.getElementById('s-kommentar').value.trim();
-    var h = '<h1>Mitt budsjett</h1><div class="liten">Laget ' + esc(dato) + ' i Boligskolen, Boligkontoret i Lørenskog kommune (utkast). Alle beløp er per måned.</div>';
+    var h = '<h1>Mitt budsjett' + (mnavn ? ' for ' + esc(mnavn) : '') + '</h1><div class="liten">Laget ' + esc(dato) + ' i Boligskolen, Boligkontoret i Lørenskog kommune (utkast). Alle beløp er per måned.</div>';
     h += '<h2>Husstanden</h2><div>' + (pers.length ? pers.map(esc).join('<br>') : 'Ikke fylt ut') + (biler.length ? '<br>' + biler.join(', ') : '') + '</div>';
     h += '<h2>Inntekter og faste utgifter</h2><table>'
       + '<tr><td>Inntekt etter skatt</td><td class="n">' + kr(inn) + '</td></tr>'
@@ -861,11 +866,14 @@ a{color:#1F4E79}a:hover{color:#163A5C}
   }
   document.getElementById('s-pdf').addEventListener('click', function(){
     lag(); document.body.classList.add('skriver');
-    var ferdig = function(){ document.body.classList.remove('skriver'); window.removeEventListener('afterprint', ferdig); };
+    var tittel = document.title; document.title = window.__filnavn || 'Budsjett';
+    var ferdig = function(){ document.body.classList.remove('skriver'); document.title = tittel; window.removeEventListener('afterprint', ferdig); };
     window.addEventListener('afterprint', ferdig);
     window.print();
   });
-  document.getElementById('s-nullstill').addEventListener('click', function(){ document.getElementById('s-kommentar').value = ''; });
+  var settMnd = function(){ var n = new Date(); document.getElementById('s-maned').value = n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0'); };
+  settMnd();
+  document.getElementById('s-nullstill').addEventListener('click', function(){ document.getElementById('s-kommentar').value = ''; setTimeout(settMnd, 0); });
 })();
 </script>
 </body>
