@@ -17,6 +17,23 @@ body{margin:0;background:#FFFFFF}
 a{color:#1F4E79}a:hover{color:#163A5C}
 </style>
 <style>[hidden]{display:none!important} body{font-family: Inter, "Segoe UI", system-ui, -apple-system, Arial, sans-serif}</style>
+<style>
+#utskrift{display:none}
+@media print{
+  body.skriver > *:not(#utskrift){display:none!important}
+  body.skriver #utskrift{display:block}
+  @page{margin:16mm}
+}
+#utskrift{font-family:Inter,'Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:#1C2430;font-size:11pt;line-height:1.45}
+#utskrift h1{font-size:18pt;margin:0 0 2mm}
+#utskrift h2{font-size:12pt;margin:6mm 0 2mm;color:#1F4E79}
+#utskrift table{width:100%;border-collapse:collapse}
+#utskrift th,#utskrift td{padding:1.6mm 2mm;border-bottom:1px solid #DDE1E6;text-align:left;vertical-align:top}
+#utskrift td.n,#utskrift th.n{text-align:right;white-space:nowrap}
+#utskrift tr.sum td{font-weight:700;border-top:1.5px solid #1C2430}
+#utskrift .liten{font-size:9pt;color:#5A6472}
+#utskrift .komm{white-space:pre-wrap;border:1px solid #DDE1E6;padding:3mm;min-height:12mm}
+</style>
 </head>
 <body>
 <div class="page" id="oversikt" hidden>
@@ -441,8 +458,13 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 <label style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px"><span style="font-weight: 600">Betaling på gjeld</span><span style="font-size: 14px; color: #5A6472">Forbrukslån, kredittkort, studielån</span><input type="number" inputmode="numeric" min="0" id="s-gjeld" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; border: 1px solid #A9B1BC; border-radius: 6px; font-family: inherit; font-size: 16px; text-align: right"></label>
 <label style="display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px"><span style="font-weight: 600">Det du sparer</span><span style="font-size: 14px; color: #5A6472">Det som faktisk settes av hver måned</span><input type="number" inputmode="numeric" min="0" id="s-spar" style="width: 100%; box-sizing: border-box; min-height: 44px; padding: 8px 10px; border: 1px solid #A9B1BC; border-radius: 6px; font-family: inherit; font-size: 16px; text-align: right"></label>
 </div>
+<label style="display: flex; flex-direction: column; gap: 4px"><span style="font-weight: 600">Kommentarer</span><span style="font-size: 14px; color: #5A6472">For eksempel hvorfor en post er lavere eller høyere enn SIFO, eller utgifter som kommer sjelden</span><textarea id="s-kommentar" rows="4" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #A9B1BC; border-radius: 6px; font-family: inherit; font-size: 16px; line-height: 1.5; resize: vertical"></textarea></label>
 <div id="s-resultat" aria-live="polite" style="display: flex; flex-direction: column; gap: 10px; padding: 20px 24px; background: #F7F7F5; border-radius: 12px"><p style="margin: 0; color: #3D4654">Fyll inn tallene, så ser du resultatet her.</p></div>
-<button type="button" id="s-nullstill" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border: none; background: transparent; color: #1F4E79; font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer">Tøm skjemaet</button>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center">
+<button type="button" id="s-pdf" style="min-height: 48px; padding: 0 24px; background: #1F4E79; color: #FFFFFF; border: none; border-radius: 8px; font-family: inherit; font-weight: 600; font-size: 16px; cursor: pointer">Lagre budsjettet som PDF</button>
+<button type="button" id="s-nullstill" style="min-height: 44px; padding: 0 16px; border: none; background: transparent; color: #1F4E79; font-family: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer">Tøm skjemaet</button>
+</div>
+<p style="margin: 0; font-size: 14px; color: #5A6472">Velg «Lagre som PDF» i vinduet som åpnes. PDF-en lages på din egen enhet og sendes ikke noe sted.</p>
 <p style="margin: 0; font-size: 15px; color: #5A6472">Sjekken gir bare en pekepinn. Det er alltid en konkret vurdering av din søknad som avgjør.</p>
 </section>
 
@@ -811,5 +833,54 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 })();
 </script>
 
+<div id="utskrift"></div>
+<script>
+(function(){
+  var box = document.getElementById('sjekk'); if (!box) return;
+  var esc = function(t){ return String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  var tall = function(v){ v = parseFloat(String(v || '').replace(/[\s  ]/g,'')); return isNaN(v) ? null : v; };
+  var kr = function(n){ return n === null ? '' : 'kr ' + Math.round(n).toLocaleString('nb-NO'); };
+  function lag(){
+    var d = new Date(), dato = d.toLocaleDateString('nb-NO', {day:'numeric', month:'long', year:'numeric'});
+    var pers = [];
+    document.querySelectorAll('#s-personer > div').forEach(function(r, i){
+      var k = r.querySelector('[data-kjonn]'), a = r.querySelector('[data-alder]');
+      if (k.value && a.value !== '') pers.push(k.options[k.selectedIndex].text + ', ' + a.options[a.selectedIndex].text);
+    });
+    var fos = +document.getElementById('s-fossil').value, el = +document.getElementById('s-el').value;
+    var biler = []; if (fos) biler.push(fos + ' bensin- eller dieselbil' + (fos > 1 ? 'er' : '')); if (el) biler.push(el + ' elbil' + (el > 1 ? 'er' : ''));
+    var rader = '', sS = 0, sE = 0;
+    box.querySelectorAll('[data-sifo]').forEach(function(si){
+      var key = si.getAttribute('data-sifo'), eg = box.querySelector('[data-egen="' + key + '"]');
+      var a = tall(si.value), b = tall(eg.value); if (!a && b === null) return;
+      sS += a || 0; sE += (b === null ? (a || 0) : b);
+      rader += '<tr><td>' + esc(si.closest('tr').querySelector('th').textContent) + '</td><td class="n">' + kr(a) + '</td><td class="n">' + (b === null ? '<span class="liten">som SIFO</span>' : kr(b)) + '</td></tr>';
+    });
+    var f = function(id){ return tall(document.getElementById(id).value); };
+    var inn = f('s-inntekt'), bo = f('s-bo'), gj = f('s-gjeld'), sp = f('s-spar');
+    var komm = document.getElementById('s-kommentar').value.trim();
+    var h = '<h1>Mitt budsjett</h1><div class="liten">Laget ' + esc(dato) + ' i Boligskolen, Boligkontoret i Lørenskog kommune (utkast). Alle beløp er per måned.</div>';
+    h += '<h2>Husstanden</h2><div>' + (pers.length ? pers.map(esc).join('<br>') : 'Ikke fylt ut') + (biler.length ? '<br>' + biler.join(', ') : '') + '</div>';
+    h += '<h2>Inntekter og faste utgifter</h2><table>'
+      + '<tr><td>Inntekt etter skatt</td><td class="n">' + kr(inn) + '</td></tr>'
+      + '<tr><td>Boutgifter i dag</td><td class="n">' + kr(bo) + '</td></tr>'
+      + '<tr><td>Betaling på gjeld</td><td class="n">' + kr(gj) + '</td></tr>'
+      + '<tr><td>Det du sparer</td><td class="n">' + kr(sp) + '</td></tr></table>';
+    if (rader) h += '<h2>Forbruk</h2><table><tr><th>Post</th><th class="n">SIFO 2026</th><th class="n">Ditt tall</th></tr>' + rader
+      + '<tr class="sum"><td>Sum forbruk</td><td class="n">' + kr(sS) + '</td><td class="n">' + kr(sE) + '</td></tr></table>';
+    h += '<h2>Resultat</h2><div>' + document.getElementById('s-resultat').innerHTML + '</div>';
+    h += '<h2>Kommentarer</h2><div class="komm">' + (komm ? esc(komm) : '') + '</div>';
+    h += '<p class="liten" style="margin-top:6mm">SIFO-tallene er hentet fra SIFOs referansebudsjett for 2026 (OsloMet). Oversikten gir bare en pekepinn. Det er alltid en konkret vurdering av søknaden som avgjør.</p>';
+    document.getElementById('utskrift').innerHTML = h;
+  }
+  document.getElementById('s-pdf').addEventListener('click', function(){
+    lag(); document.body.classList.add('skriver');
+    var ferdig = function(){ document.body.classList.remove('skriver'); window.removeEventListener('afterprint', ferdig); };
+    window.addEventListener('afterprint', ferdig);
+    window.print();
+  });
+  document.getElementById('s-nullstill').addEventListener('click', function(){ document.getElementById('s-kommentar').value = ''; });
+})();
+</script>
 </body>
 </html>
