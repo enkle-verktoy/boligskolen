@@ -299,7 +299,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
     if (inn !== null) {
       var oE = inn - bo - gj - sumE, oS = inn - bo - gj - sumS;
       h.push('<p style="margin:0"><b>' + bsT('Overskudd med dine tall:','Surplus with your figures:') + '</b> ' + kr(oE) + ' &nbsp; <b>' + bsT('Med SIFOs tall:','With SIFO figures:') + '</b> ' + kr(oS) + '</p>');
-      if (sp !== null && oE - sp > 500) h.push('<p style="margin:0">' + bsT('Overskuddet er ','The surplus is ') + kr(oE - sp) + bsT(' høyere enn det du sparer. Det er penger som verken vises som sparing eller som utgift. Ofte betyr det at forbruket i praksis er høyere enn budsjettet viser.',' higher than what you save. This is money that shows neither as savings nor as an expense. It often means that actual spending is higher than the budget shows.') + '</p>');
+      if (sp !== null && oE - sp > 500) h.push('<p style="margin:0">' + bsT('Overskuddet er ','The surplus is ') + kr(oE - sp) + bsT(' høyere enn det du sparer. Hvor blir det av disse pengene? Går de til ekstra nedbetaling på gjeld, eller til utgifter du ikke har ført opp? Finner du dem ikke, er forbruket trolig høyere enn budsjettet viser.',' higher than what you save. Where does this money go? Is it used for extra repayment of debt, or for expenses you have not listed? If you cannot find it, your spending is probably higher than the budget shows.') + '</p>');
       h.push('<p style="margin:0;color:#3D4654">' + bsT('Kjøper du bolig, skal renter og avdrag, felleskostnader og strøm dekkes av det samme overskuddet.','If you buy a home, interest and repayments, shared costs and electricity must be covered by the same surplus.') + '</p>');
     }
     res.innerHTML = h.join('');
@@ -402,10 +402,10 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 })();
 </script>
 <div id="nyversjon" role="status" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#FFF176;color:#1C2430;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;text-align:center;font:600 15px/1.4 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer">Budsjettverktøyet er oppdatert. Trykk her for å laste inn på nytt.</div>
-<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 10.12.2026 kl. 22.50.</p>
+<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 10.12.2026 kl. 22.53.</p>
 <script>
 (function () {
-  var STEMPEL = "20261210225051";
+  var STEMPEL = "20261210225322";
   var stripe = document.getElementById('nyversjon'), sist = 0, ny = null;
   function sjekk() {
     if (ny || Date.now() - sist < 60000) return;
