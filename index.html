@@ -826,13 +826,16 @@ a{color:#1F4E79}a:hover{color:#163A5C}
   var res = document.getElementById('s-resultat');
   var kr = function(n){ return bsT('kr ','NOK ') + Math.round(n).toLocaleString('nb-NO'); };
   var num = function(el){ var v = parseFloat(el && String(el.value).replace(/[\s\u00a0\u202f]/g,'')); return isNaN(v) ? null : v; };
+  var NAVN = {mat:['Mat og drikke','Food and drink'], klaer:['Klær og sko','Clothes and shoes'], pleie:['Personlig pleie','Personal care'], lek:['Lek og fritid','Play and leisure'], reise:['Reise (kollektivt)','Travel (public transport)'], hus:['Husholdningsartikler, møbler og andre dagligvarer','Household goods, furniture and other daily necessities'], tlf:['Telefon og mediebruk','Phone and media'], bhg:['Barnehage og SFO/AKS','Kindergarten and after-school care'], bil:['Bil','Car']};
+  var postnavn = function(k){ if (NAVN[k]) return bsT(NAVN[k][0], NAVN[k][1]); var nv = document.getElementById('s-annet-navn'), t = nv && nv.value.trim(); return t ? String(t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }) : bsT('Annet','Other'); };
   function calc(){
+    window.__resultat = null;
     var lav = [], sumS = 0, sumE = 0, any = false;
     box.querySelectorAll('[data-sifo]').forEach(function(si){
       var k = si.getAttribute('data-sifo'), eg = box.querySelector('[data-egen="'+k+'"]');
       var a = num(si), b = num(eg); if (a === null && b === null) return; any = true;
       a = a || 0; b = (b === null ? a : b); sumS += a; sumE += b;
-      if (!eg.hasAttribute('data-faktisk') && a > 0 && b < a * 0.9) lav.push({n: si.getAttribute('aria-label').replace(', SIFO',''), d: a - b});
+      if (!eg.hasAttribute('data-faktisk') && a > 0 && b < a * 0.9) lav.push({n: postnavn(k), d: a - b});
     });
     var inn = num(document.getElementById('s-inntekt')), bo = num(document.getElementById('s-bo')) || 0, gj = num(document.getElementById('s-gjeld')) || 0, sp = num(document.getElementById('s-spar'));
     if (!any && inn === null) { res.innerHTML = '<p style="margin:0;color:#3D4654">' + bsT('Fyll inn tallene, så ser du resultatet her.','Fill in the figures, and you will see the result here.') + '</p>'; return; }
@@ -841,23 +844,25 @@ a{color:#1F4E79}a:hover{color:#163A5C}
       h.push('<p style="margin:0"><b>' + bsT('Forbruk etter SIFO:','Spending by SIFO:') + '</b> ' + kr(sumS) + ' &nbsp; <b>' + bsT('Ditt forbruk:','Your spending:') + '</b> ' + kr(sumE) + '</p>');
       if (lav.length) {
         h.push('<p style="margin:0">' + bsT('Disse postene er satt mer enn 10 prosent lavere enn SIFO:','These items are set more than 10 per cent lower than SIFO:') + '</p><ul style="margin:0;padding-left:20px">' + lav.map(function(x){ return '<li>' + x.n + ': ' + kr(x.d) + ' ' + bsT('lavere','lower') + '</li>'; }).join('') + '</ul>');
-        h.push('<p style="margin:0;color:#3D4654">' + bsT('Trykk på postene i tabellen for å se hva de skal dekke, og tenk gjennom om tallet ditt holder gjennom hele året.','Tap the items in the table to see what they should cover, and think about whether your figure holds through the whole year.') + '</p>');
+        h.push('<p style="margin:0;color:#3D4654">' + bsT('Trykk på postene i tabellen for å se hva de skal dekke.','Tap the items in the table to see what they should cover.') + '</p>');
       } else { h.push('<p style="margin:0">' + bsT('Ingen poster er satt mye lavere enn SIFO.','No items are set much lower than SIFO.') + '</p>'); }
+      h.push('<p style="margin:0">' + bsT('Tallene i budsjettet er et snitt per måned for hele året. Noen utgifter kommer sjelden, som vinterklær, sko, bursdager, jul og tannlege. Bruker du mindre på en post i en måned, er ikke pengene til overs. De bør settes til side, slik at de er der når regningen kommer. Overskuddet er det som er igjen når alle postene er dekket gjennom hele året.','The figures in the budget are a monthly average for the whole year. Some expenses come rarely, such as winter clothes, shoes, birthdays, Christmas and the dentist. If you spend less on an item one month, the money is not left over. It should be set aside, so that it is there when the bill comes. The surplus is what is left when all the items are covered through the whole year.') + '</p>');
     }
     if (inn !== null) {
       var oE = inn - bo - gj - sumE, oS = inn - bo - gj - sumS;
       h.push('<p style="margin:0"><b>' + bsT('Overskudd med dine tall:','Surplus with your figures:') + '</b> ' + kr(oE) + ' &nbsp; <b>' + bsT('Med SIFOs tall:','With SIFO figures:') + '</b> ' + kr(oS) + '</p>');
       if (sp !== null && oE - sp > 500) h.push('<p style="margin:0">' + bsT('Overskuddet er ','The surplus is ') + kr(oE - sp) + bsT(' høyere enn det du sparer. Hvor blir det av disse pengene? Går de til ekstra nedbetaling på gjeld, eller til utgifter du ikke har ført opp? Finner du dem ikke, er forbruket trolig høyere enn budsjettet viser.',' higher than what you save. Where does this money go? Is it used for extra repayment of debt, or for expenses you have not listed? If you cannot find it, your spending is probably higher than the budget shows.') + '</p>');
+      if (sp !== null && sp - oE > 500) h.push('<p style="margin:0">' + bsT('Du har skrevet at du sparer ','You have written that you save ') + kr(sp) + bsT(' i måneden, men budsjettet viser at du har ',' a month, but the budget shows that you have ') + kr(oE) + bsT(' igjen. Da stemmer ikke tallene med hverandre. Kanskje bruker du mindre på noen poster enn du har ført opp, eller så sparer du ikke dette beløpet hver måned. Se over tallene og forklar gjerne i kommentarfeltet.',' left. Then the figures do not match. Perhaps you spend less on some items than you have listed, or you do not save this amount every month. Look over the figures and explain in the comments field if you can.') + '</p>');
       h.push('<p style="margin:0;color:#3D4654">' + bsT('Kjøper du bolig, skal renter og avdrag, felleskostnader og strøm dekkes av det samme overskuddet.','If you buy a home, interest and repayments, shared costs and electricity must be covered by the same surplus.') + '</p>');
     }
-    res.innerHTML = h.join('');
+    window.__resultat = h.join(''); res.innerHTML = window.__resultat;
   }
   box.addEventListener('input', calc);
   document.getElementById('s-nullstill').onclick = function(){ box.querySelectorAll('input').forEach(function(i){ i.value=''; }); calc(); };
 })();
 </script>
 
-<div id="utskrift"></div>
+<div id="utskrift" translate="no" class="notranslate"></div>
 <script>
 (function(){
   var box = document.getElementById('sjekk'); if (!box) return;
@@ -895,7 +900,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
       + '<tr><td>' + bsT('Det du sparer','What you save') + '</td><td class="n">' + kr(sp) + '</td></tr></table>';
     if (rader) h += '<h2>' + bsT('Forbruk','Spending') + '</h2><table><tr><th>' + bsT('Post','Item') + '</th><th class="n">SIFO 2026</th><th class="n">' + bsT('Ditt tall','Your figure') + '</th></tr>' + rader
       + '<tr class="sum"><td>' + bsT('Sum forbruk','Total spending') + '</td><td class="n">' + kr(sS) + '</td><td class="n">' + kr(sE) + '</td></tr></table>';
-    h += '<h2>' + bsT('Resultat','Result') + '</h2><div>' + document.getElementById('s-resultat').innerHTML + '</div>';
+    h += '<h2>' + bsT('Resultat','Result') + '</h2><div>' + (window.__resultat || document.getElementById('s-resultat').innerHTML) + '</div>';
     h += '<h2>' + bsT('Kommentarer','Comments') + '</h2><div class="komm">' + (komm ? esc(komm) : '') + '</div>';
     h += '<p class="liten" style="margin-top:6mm">' + bsT('SIFO-tallene er hentet fra SIFOs referansebudsjett for 2026 (OsloMet). Oversikten gir bare en pekepinn. Det er alltid en konkret vurdering av søknaden som avgjør.','The SIFO figures are taken from the SIFO reference budget for 2026 (OsloMet). The overview only gives an indication. A specific assessment of the application always decides.') + '</p>';
     document.getElementById('utskrift').innerHTML = h;
