@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Boliglogg, Boligkontoret i Lørenskog kommune</title>
+<title>Boliglogg, Lørenskog kommune</title>
 <meta name="theme-color" content="#1F4E79">
 <link rel="icon" href="../ikon-192.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -127,9 +127,9 @@ li+li{margin-top:4px}
 <script>
 (function(){
 var T = {
-  band:{no:'Boliglogg fra Boligkontoret i Lørenskog kommune. Det du skriver, lagres bare på telefonen eller PC-en du bruker nå.',en:'Housing log from the Housing Office in Lørenskog municipality. What you write is only saved on the phone or computer you are using now.'},
+  band:{no:'Boliglogg fra Lørenskog kommune. Det du skriver, lagres bare på telefonen eller PC-en du bruker nå.',en:'Housing log from Lørenskog municipality. What you write is only saved on the phone or computer you are using now.'},
   tittel:{no:'Boliglogg',en:'Housing log'},
-  ingress:{no:'Skriv ned alt du gjør for å finne bolig, fra første dag. Da ser du hva du har prøvd, og du har det klart hvis du tar kontakt med oss eller Nav for å få hjelp.',en:'Write down everything you do to find a home, from the first day. Then you can see what you have tried, and you have it ready if you contact us or Nav for help.'},
+  ingress:{no:'Skriv ned alt du gjør for å finne bolig, fra første dag. Da ser du hva du har prøvd, og du har det klart hvis du tar kontakt med Nav eller Boligkontoret for å få hjelp.',en:'Write down everything you do to find a home, from the first day. Then you can see what you have tried, and you have it ready if you contact Nav or the Housing Office for help.'},
   navn:{no:'Navn',en:'Name'},
   fra:{no:'Periode fra',en:'Period from'},
   til:{no:'Periode til',en:'Period to'},
@@ -144,7 +144,7 @@ var T = {
   fjern:{no:'Fjern',en:'Remove'},
   nr:{no:'Nr.',en:'No.'},
   ferdig:{no:'Når du skal vise eller sende loggen',en:'When you want to show or send the log'},
-  ferdigtekst:{no:'Du kan lagre loggen som PDF, eller sende den på e-post til den som skal hjelpe deg, for eksempel Boligkontoret eller veilederen din i Nav.',en:'You can save the log as a PDF, or send it by email to the person helping you, for example the Housing Office or your adviser at Nav.'},
+  ferdigtekst:{no:'Du kan lagre loggen som PDF, eller sende den på e-post til den som hjelper deg, i Nav eller på Boligkontoret.',en:'You can save the log as a PDF, or send it by email to the person helping you, at Nav or the Housing Office.'},
   pdf:{no:'Lagre som PDF eller skriv ut',en:'Save as PDF or print'},
   epost:{no:'Send på e-post',en:'Send by email'},
   del:{no:'Del',en:'Share'},
@@ -305,7 +305,7 @@ function sett(en){
   EN = en; document.documentElement.lang = en ? 'en' : 'nb';
   document.querySelectorAll('[data-t]').forEach(function(el){ el.textContent = t(el.dataset.t); });
   document.querySelectorAll('.sprak button').forEach(function(b){ b.setAttribute('aria-pressed', (b.dataset.sprak === 'en') === en ? 'true' : 'false'); });
-  document.title = en ? 'Housing log, Housing Office in Lørenskog municipality' : 'Boliglogg, Boligkontoret i Lørenskog kommune';
+  document.title = en ? 'Housing log, Lørenskog municipality' : 'Boliglogg, Lørenskog kommune';
   try { localStorage.setItem('bs-sprak', en ? 'en' : 'no'); } catch(e){}
   tegn();
 }

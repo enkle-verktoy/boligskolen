@@ -1,7 +1,7 @@
 {
   "name": "Boliglogg",
   "short_name": "Boliglogg",
-  "description": "Boliglogg fra Boligkontoret i Lørenskog kommune.",
+  "description": "Boliglogg fra Lørenskog kommune.",
   "lang": "nb",
   "start_url": "./",
   "scope": "./",
