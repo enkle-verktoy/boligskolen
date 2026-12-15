@@ -253,7 +253,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
     a.options[0].text = bsT('Alder','Age'); ALDER.forEach(function(x,j){ a.options[j+1].text = window.BS_EN ? ALDER_EN[j] : x[1]; });
     if (f) f.textContent = bsT('Fjern','Remove');
     var g = r.querySelector('[data-gravid]'); g.setAttribute('aria-label', bsT('Gravid eller ammer, person ','Pregnant or breastfeeding, person ') + n);
-    g.options[0].text = bsT('Ikke gravid eller ammer','Not pregnant or breastfeeding'); g.options[1].text = bsT('Venter barn (over 3 mnd.)','Expecting a baby (over 3 months)'); g.options[2].text = bsT('Ammer','Breastfeeding');
+    g.options[0].text = bsT('Ikke gravid eller ammer','Not pregnant or breastfeeding'); g.options[1].text = bsT('Venter barn','Expecting a baby'); g.options[2].text = bsT('Ammer','Breastfeeding');
   }); }
   window.bsHusSprak = nummerer;
   function sifo(){
@@ -459,10 +459,10 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 })();
 </script>
 <div id="nyversjon" role="status" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#FFF176;color:#1C2430;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;text-align:center;font:600 15px/1.4 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer">Budsjettverktøyet er oppdatert. Trykk her for å laste inn på nytt.</div>
-<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 15.12.2026 kl. 11.32.</p>
+<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 15.12.2026 kl. 11.37.</p>
 <script>
 (function () {
-  var STEMPEL = "20261215113239";
+  var STEMPEL = "20261215113716";
   var stripe = document.getElementById('nyversjon'), sist = 0, ny = null;
   function sjekk() {
     if (ny || Date.now() - sist < 60000) return;
