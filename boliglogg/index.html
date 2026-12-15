@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Boliglogg, Boligkontoret i Lørenskog kommune</title>
+<meta name="theme-color" content="#1F4E79">
+<link rel="icon" href="../ikon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:#FFFFFF;color:#1C2430;font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:17px;line-height:1.6}
+a{color:#1F4E79}a:hover{color:#163A5C}
+.bånd{background:#EEF3F8;border-bottom:1px solid #DDE1E6;padding:10px 24px;text-align:center;font-size:14px;line-height:20px}
+main{max-width:860px;margin:0 auto;padding:40px 20px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font-size:36px;line-height:1.2}
+h2{margin:0;font-size:22px;line-height:1.3}
+p{margin:0}
+.ingress{font-size:19px;color:#2E3743}
+.sprak{display:flex;align-self:flex-start}
+.sprak button{min-height:36px;padding:0 14px;border:1px solid #1F4E79;background:#FFFFFF;color:#1F4E79;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.sprak button:first-child{border-radius:6px 0 0 6px}
+.sprak button:last-child{border-left:none;border-radius:0 6px 6px 0}
+.sprak button[aria-pressed="true"]{background:#1F4E79;color:#FFFFFF}
+.boks{background:#EEF3F8;border-radius:12px;padding:20px}
+.rad2{display:flex;flex-wrap:wrap;gap:12px 16px}
+.rad2>label{flex:1 1 220px}
+label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600;color:#2E3743}
+input[type=text],input[type=date],textarea{font:400 17px/1.4 inherit;font-family:inherit;color:#1C2430;padding:10px 12px;border:1px solid #9AA4B1;border-radius:8px;background:#FFFFFF;width:100%;min-height:46px}
+textarea{resize:vertical;min-height:46px}
+input:focus,textarea:focus{outline:3px solid #9CC3E6;outline-offset:0;border-color:#1F4E79}
+.kort{border:1px solid #DDE1E6;border-radius:12px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:12px;background:#FFFFFF}
+.kort-topp{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kort-topp strong{font-size:16px;color:#1F4E79}
+.kryss{display:flex;gap:20px;flex-wrap:wrap}
+.kryss label{flex-direction:row;align-items:center;gap:8px;font-weight:600;min-height:44px;cursor:pointer}
+.kryss input{width:24px;height:24px;accent-color:#1F4E79}
+.knapp{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:8px;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;border:1px solid #1F4E79;background:#1F4E79;color:#FFFFFF;text-decoration:none}
+.knapp.lys{background:#FFFFFF;color:#1F4E79}
+.lenkeknapp{background:none;border:none;color:#8A1C1C;font:600 14px/1 inherit;font-family:inherit;cursor:pointer;padding:8px;min-height:44px}
+.knapper{display:flex;flex-wrap:wrap;gap:12px}
+.liste{display:flex;flex-direction:column;gap:14px}
+.status{font-size:15px;color:#3D4654}
+ul{margin:0;padding-left:22px}
+li+li{margin-top:4px}
+.liten{font-size:14px;color:#5A6472}
+#utskrift{display:none}
+@media print{
+  body>*:not(#utskrift){display:none!important}
+  #utskrift{display:block;font-size:10.5pt;line-height:1.4;color:#000}
+  #utskrift h1{font-size:18pt;margin:0 0 2mm}
+  #utskrift table{width:100%;border-collapse:collapse;margin-top:4mm}
+  #utskrift th,#utskrift td{border:1px solid #888;padding:1.5mm 2mm;text-align:left;vertical-align:top}
+  #utskrift th{background:#EEF3F8}
+  #utskrift .m{text-align:center;width:14mm}
+  #utskrift .fot{margin-top:6mm;font-size:9pt;color:#444}
+  @page{size:A4 landscape;margin:12mm}
+}
+</style>
+</head>
+<body>
+<div class="bånd" data-t="band"></div>
+<main>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="sprak" role="group" aria-label="Språk / Language"><button type="button" data-sprak="no" aria-pressed="true">Norsk</button><button type="button" data-sprak="en" aria-pressed="false">English</button></div>
+    <h1 data-t="tittel"></h1>
+    <p class="ingress" data-t="ingress"></p>
+  </div>
+
+  <section class="boks rad2">
+    <label><span data-t="navn"></span><input type="text" id="navn" autocomplete="name"></label>
+    <label><span data-t="fra"></span><input type="date" id="fra"></label>
+    <label><span data-t="til"></span><input type="date" id="til"></label>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <h2 data-t="hva"></h2>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="liste" id="liste"></div>
+    <div><button type="button" class="knapp lys" id="ny" data-t="ny"></button></div>
+  </section>
+
+  <section class="boks" style="display:flex;flex-direction:column;gap:14px">
+    <h2 data-t="ferdig"></h2>
+    <p data-t="ferdigtekst"></p>
+    <div class="knapper">
+      <button type="button" class="knapp" id="pdf" data-t="pdf"></button>
+      <button type="button" class="knapp" id="epost" data-t="epost"></button>
+      <button type="button" class="knapp lys" id="del" data-t="del" hidden></button>
+    </div>
+    <p class="liten" data-t="pdfhjelp"></p>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2 data-t="tips"></h2>
+    <ul>
+      <li data-t="tips1"></li>
+      <li data-t="tips2"></li>
+      <li data-t="tips3"></li>
+    </ul>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:8px;border-top:1px solid #DDE1E6;padding-top:20px">
+    <p class="liten" data-t="lagring"></p>
+    <div><button type="button" class="lenkeknapp" id="slett" data-t="slett" style="padding-left:0"></button></div>
+  </section>
+</main>
+
+<div id="utskrift"></div>
+
+<script>
+(function(){
+var T = {
+  band:{no:'Boliglogg fra Boligkontoret i Lørenskog kommune. Det du skriver, lagres bare på denne enheten.',en:'Housing log from the Housing Office in Lørenskog municipality. What you write is only saved on this device.'},
+  tittel:{no:'Boliglogg',en:'Housing log'},
+  ingress:{no:'Skriv ned alt du gjør for å finne bolig, fra første dag. Da ser du hva du har prøvd, og du har det klart hvis du tar kontakt med oss eller Nav for å få hjelp.',en:'Write down everything you do to find a home, from the first day. Then you can see what you have tried, and you have it ready if you contact us or Nav for help.'},
+  navn:{no:'Navn',en:'Name'},
+  fra:{no:'Periode fra',en:'Period from'},
+  til:{no:'Periode til',en:'Period to'},
+  hva:{no:'Hva har du gjort?',en:'What have you done?'},
+  ny:{no:'+ Legg til en ny bolig eller annonse',en:'+ Add another home or listing'},
+  dato:{no:'Dato',en:'Date'},
+  bolig:{no:'Bolig eller annonse (adresse eller Finn-kode)',en:'Home or listing (address or Finn code)'},
+  kontakt:{no:'Hvem kontaktet du, og hvordan?',en:'Who did you contact, and how?'},
+  svar:{no:'Svar',en:'Reply'},
+  visning:{no:'Visning',en:'Viewing'},
+  avslag:{no:'Avslag',en:'Turned down'},
+  fjern:{no:'Fjern',en:'Remove'},
+  nr:{no:'Nr.',en:'No.'},
+  ferdig:{no:'Lagre eller send loggen',en:'Save or send the log'},
+  ferdigtekst:{no:'Du kan lagre loggen som PDF, eller sende den på e-post til den som skal hjelpe deg, for eksempel Boligkontoret eller veilederen din i Nav.',en:'You can save the log as a PDF, or send it by email to the person helping you, for example the Housing Office or your adviser at Nav.'},
+  pdf:{no:'Lagre som PDF eller skriv ut',en:'Save as PDF or print'},
+  epost:{no:'Send på e-post',en:'Send by email'},
+  del:{no:'Del',en:'Share'},
+  pdfhjelp:{no:'På mobil: trykk «Lagre som PDF eller skriv ut», og velg «Lagre i Filer» eller «Lagre som PDF». På PC: velg «Lagre som PDF» som skriver.',en:'On a phone: tap «Save as PDF or print», then choose «Save to Files» or «Save as PDF». On a computer: choose «Save as PDF» as the printer.'},
+  tips:{no:'Tips',en:'Tips'},
+  tips1:{no:'Skriv ned hver bolig du har sett på, også dem du ikke fikk svar fra.',en:'Write down every home you have looked at, including those that did not reply.'},
+  tips2:{no:'Ta vare på e-poster og meldinger med svar og avslag. Legg dem gjerne ved.',en:'Keep emails and messages with replies and rejections. You can attach them.'},
+  tips3:{no:'Du kan gå tilbake til siden senere og fortsette der du slapp, på samme telefon eller PC.',en:'You can come back to this page later and continue where you left off, on the same phone or computer.'},
+  lagring:{no:'Det du skriver, lagres bare i nettleseren på denne enheten. Ingenting sendes til kommunen før du selv sender det. Bruker du en telefon eller PC som andre også bruker, bør du slette loggen når du er ferdig.',en:'What you write is only saved in the browser on this device. Nothing is sent to the municipality unless you send it yourself. If you use a phone or computer that others also use, delete the log when you are done.'},
+  slett:{no:'Slett alt',en:'Delete everything'},
+  slettsp:{no:'Vil du slette hele loggen? Det kan ikke angres.',en:'Do you want to delete the whole log? This cannot be undone.'},
+  emne:{no:'Boliglogg',en:'Housing log'},
+  periode:{no:'Periode',en:'Period'},
+  fot:{no:'Lørenskog kommune · Boliglogg',en:'Lørenskog municipality · Housing log'},
+  ja:{no:'ja',en:'yes'}
+};
+var EN = false, KEY = 'boliglogg-v1';
+function t(k){ return T[k][EN?'en':'no']; }
+var data = { navn:'', fra:'', til:'', rader:[] };
+try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.rader) data = s; } catch(e){}
+if (!data.rader.length) data.rader.push(nyRad());
+function nyRad(){ return { dato: iDag(), bolig:'', kontakt:'', svar:'', visning:false, avslag:false }; }
+function iDag(){ var d = new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+function lagre(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){} }
+function fmt(d){ if (!d) return ''; var p = d.split('-'); return p.length===3 ? p[2]+'.'+p[1]+'.'+p[0] : d; }
+function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+var liste = document.getElementById('liste');
+function tegn(){
+  liste.innerHTML = '';
+  data.rader.forEach(function(r, i){
+    var k = document.createElement('div'); k.className = 'kort'; k.dataset.i = i;
+    k.innerHTML =
+      '<div class="kort-topp"><strong>'+(i+1)+'.</strong>'+(data.rader.length>1?'<button type="button" class="lenkeknapp" data-fjern>'+t('fjern')+'</button>':'')+'</div>'+
+      '<div class="rad2"><label style="flex:0 1 200px"><span>'+t('dato')+'</span><input type="date" data-f="dato" value="'+esc(r.dato)+'"></label>'+
+      '<label><span>'+t('bolig')+'</span><input type="text" data-f="bolig" value="'+esc(r.bolig)+'"></label></div>'+
+      '<label><span>'+t('kontakt')+'</span><textarea rows="2" data-f="kontakt">'+esc(r.kontakt)+'</textarea></label>'+
+      '<label><span>'+t('svar')+'</span><textarea rows="2" data-f="svar">'+esc(r.svar)+'</textarea></label>'+
+      '<div class="kryss"><label><input type="checkbox" data-f="visning"'+(r.visning?' checked':'')+'>'+t('visning')+'</label>'+
+      '<label><input type="checkbox" data-f="avslag"'+(r.avslag?' checked':'')+'>'+t('avslag')+'</label></div>';
+    liste.appendChild(k);
+  });
+  status();
+}
+function status(){
+  var n = data.rader.filter(function(r){ return r.bolig || r.kontakt || r.svar; }).length;
+  var v = data.rader.filter(function(r){ return r.visning; }).length;
+  var a = data.rader.filter(function(r){ return r.avslag; }).length;
+  document.getElementById('status').textContent = EN
+    ? n+' '+(n===1?'home':'homes')+' noted, '+v+' '+(v===1?'viewing':'viewings')+', '+a+' turned down.'
+    : n+' '+(n===1?'bolig':'boliger')+' skrevet ned, '+v+' '+(v===1?'visning':'visninger')+', '+a+' avslag.';
+}
+liste.addEventListener('input', function(e){
+  var f = e.target.dataset.f; if (!f) return;
+  var i = +e.target.closest('.kort').dataset.i;
+  data.rader[i][f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  lagre(); status();
+});
+liste.addEventListener('change', function(e){ if (e.target.type === 'checkbox') { var i = +e.target.closest('.kort').dataset.i; data.rader[i][e.target.dataset.f] = e.target.checked; lagre(); status(); } });
+liste.addEventListener('click', function(e){
+  if (!e.target.closest('[data-fjern]')) return;
+  var i = +e.target.closest('.kort').dataset.i;
+  data.rader.splice(i,1); lagre(); tegn();
+});
+document.getElementById('ny').addEventListener('click', function(){
+  data.rader.push(nyRad()); lagre(); tegn();
+  var siste = liste.lastElementChild; siste.scrollIntoView({behavior:'smooth', block:'center'});
+  var felt = siste.querySelector('[data-f="bolig"]'); setTimeout(function(){ felt.focus({preventScroll:true}); }, 300);
+});
+['navn','fra','til'].forEach(function(id){
+  var el = document.getElementById(id); el.value = data[id] || '';
+  el.addEventListener('input', function(){ data[id] = el.value; lagre(); });
+});
+
+function brukte(){ return data.rader.filter(function(r){ return r.bolig || r.kontakt || r.svar || r.visning || r.avslag; }); }
+function periode(){ return (data.fra||data.til) ? fmt(data.fra)+(EN?' to ':' til ')+fmt(data.til) : ''; }
+function tekst(){
+  var l = [t('tittel')];
+  if (data.navn) l.push(t('navn')+': '+data.navn);
+  if (periode()) l.push(t('periode')+': '+periode());
+  l.push('');
+  brukte().forEach(function(r, i){
+    l.push((i+1)+'. '+fmt(r.dato)+(r.bolig?'  '+r.bolig:''));
+    if (r.kontakt) l.push('   '+t('kontakt')+' '+r.kontakt);
+    if (r.svar) l.push('   '+t('svar')+': '+r.svar);
+    var x = []; if (r.visning) x.push(t('visning')); if (r.avslag) x.push(t('avslag'));
+    if (x.length) l.push('   '+x.join(', '));
+    l.push('');
+  });
+  return l.join('\n');
+}
+document.getElementById('pdf').addEventListener('click', function(){
+  var rader = brukte();
+  var h = '<h1>'+t('tittel')+'</h1>';
+  if (data.navn) h += '<div><b>'+t('navn')+':</b> '+esc(data.navn)+'</div>';
+  if (periode()) h += '<div><b>'+t('periode')+':</b> '+esc(periode())+'</div>';
+  h += '<table><thead><tr><th style="width:8mm">'+t('nr')+'</th><th style="width:22mm">'+t('dato')+'</th><th>'+t('bolig')+'</th><th>'+t('kontakt')+'</th><th>'+t('svar')+'</th><th class="m">'+t('visning')+'</th><th class="m">'+t('avslag')+'</th></tr></thead><tbody>';
+  rader.forEach(function(r, i){
+    h += '<tr><td>'+(i+1)+'</td><td>'+fmt(r.dato)+'</td><td>'+esc(r.bolig)+'</td><td>'+esc(r.kontakt)+'</td><td>'+esc(r.svar)+'</td><td class="m">'+(r.visning?'X':'')+'</td><td class="m">'+(r.avslag?'X':'')+'</td></tr>';
+  });
+  h += '</tbody></table><div class="fot">'+t('fot')+'</div>';
+  document.getElementById('utskrift').innerHTML = h;
+  var gammel = document.title; document.title = t('tittel') + (data.navn ? ' ' + data.navn : '');
+  window.print();
+  setTimeout(function(){ document.title = gammel; }, 1000);
+});
+document.getElementById('epost').addEventListener('click', function(){
+  location.href = 'mailto:?subject=' + encodeURIComponent(t('emne') + (data.navn ? ' ' + data.navn : '')) + '&body=' + encodeURIComponent(tekst());
+});
+var del = document.getElementById('del');
+if (navigator.share) {
+  del.hidden = false;
+  del.addEventListener('click', function(){ navigator.share({ title: t('tittel'), text: tekst() }).catch(function(){}); });
+}
+document.getElementById('slett').addEventListener('click', function(){
+  if (!confirm(t('slettsp'))) return;
+  try { localStorage.removeItem(KEY); } catch(e){}
+  data = { navn:'', fra:'', til:'', rader:[nyRad()] };
+  ['navn','fra','til'].forEach(function(id){ document.getElementById(id).value = ''; });
+  tegn();
+});
+
+function sett(en){
+  EN = en; document.documentElement.lang = en ? 'en' : 'nb';
+  document.querySelectorAll('[data-t]').forEach(function(el){ el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('.sprak button').forEach(function(b){ b.setAttribute('aria-pressed', (b.dataset.sprak === 'en') === en ? 'true' : 'false'); });
+  document.title = en ? 'Housing log, Housing Office in Lørenskog municipality' : 'Boliglogg, Boligkontoret i Lørenskog kommune';
+  try { localStorage.setItem('bs-sprak', en ? 'en' : 'no'); } catch(e){}
+  tegn();
+}
+document.querySelector('.sprak').addEventListener('click', function(e){ var b = e.target.closest('button'); if (b) sett(b.dataset.sprak === 'en'); });
+var start = false;
+try { var q = new URLSearchParams(location.search).get('lang'); start = q ? q === 'en' : localStorage.getItem('bs-sprak') === 'en'; } catch(e){}
+sett(start);
+})();
+</script>
+<script data-goatcounter="https://enkle-verktoy.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  function tell(path, ev){
+    try { if (localStorage.getItem('skipgc') === 't') return; } catch (x) {}
+    var send = function(){ if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: path, title: path, event: ev }); return true; } return false; };
+    if (!send()) { var n = 0, t = setInterval(function(){ if (send() || ++n > 20) clearInterval(t); }, 500); }
+  }
+  tell('/boligskolen/boliglogg/', false);
+  document.addEventListener('click', function(e){
+    if (e.target.closest('#pdf')) tell('boliglogg-pdf', true);
+    else if (e.target.closest('#epost')) tell('boliglogg-epost', true);
+    else if (e.target.closest('#del')) tell('boliglogg-del', true);
+    else if (e.target.closest('.sprak [data-sprak="en"]')) tell('boliglogg-engelsk', true);
+  });
+})();
+</script>
+</body>
+</html>
