@@ -86,17 +86,6 @@ li+li{margin-top:4px}
     <div><button type="button" class="knapp lys" id="ny" data-t="ny"></button></div>
   </section>
 
-  <section class="boks" style="display:flex;flex-direction:column;gap:14px">
-    <h2 data-t="ferdig"></h2>
-    <p data-t="ferdigtekst"></p>
-    <div class="knapper">
-      <button type="button" class="knapp" id="pdf" data-t="pdf"></button>
-      <button type="button" class="knapp" id="epost" data-t="epost"></button>
-      <button type="button" class="knapp lys" id="del" data-t="del" hidden></button>
-    </div>
-    <p class="liten" data-t="pdfhjelp"></p>
-  </section>
-
   <section style="display:flex;flex-direction:column;gap:12px">
     <h2 data-t="kopi"></h2>
     <p data-t="kopitekst"></p>
@@ -106,6 +95,17 @@ li+li{margin-top:4px}
       <input type="file" id="kopifil" accept=".json,application/json" hidden>
     </div>
     <p class="status" id="kopistatus" aria-live="polite"></p>
+  </section>
+
+  <section class="boks" style="display:flex;flex-direction:column;gap:14px">
+    <h2 data-t="ferdig"></h2>
+    <p data-t="ferdigtekst"></p>
+    <div class="knapper">
+      <button type="button" class="knapp" id="pdf" data-t="pdf"></button>
+      <button type="button" class="knapp" id="epost" data-t="epost"></button>
+      <button type="button" class="knapp lys" id="del" data-t="del" hidden></button>
+    </div>
+    <p class="liten" data-t="pdfhjelp"></p>
   </section>
 
   <section style="display:flex;flex-direction:column;gap:10px">
@@ -143,14 +143,14 @@ var T = {
   avslag:{no:'Avslag',en:'Turned down'},
   fjern:{no:'Fjern',en:'Remove'},
   nr:{no:'Nr.',en:'No.'},
-  ferdig:{no:'Lagre eller send loggen',en:'Save or send the log'},
+  ferdig:{no:'Når du skal vise eller sende loggen',en:'When you want to show or send the log'},
   ferdigtekst:{no:'Du kan lagre loggen som PDF, eller sende den på e-post til den som skal hjelpe deg, for eksempel Boligkontoret eller veilederen din i Nav.',en:'You can save the log as a PDF, or send it by email to the person helping you, for example the Housing Office or your adviser at Nav.'},
   pdf:{no:'Lagre som PDF eller skriv ut',en:'Save as PDF or print'},
   epost:{no:'Send på e-post',en:'Send by email'},
   del:{no:'Del',en:'Share'},
   pdfhjelp:{no:'På mobil: trykk «Lagre som PDF eller skriv ut», og velg «Lagre i Filer» eller «Lagre som PDF». På PC: velg «Lagre som PDF» som skriver.',en:'On a phone: tap «Save as PDF or print», then choose «Save to Files» or «Save as PDF». On a computer: choose «Save as PDF» as the printer.'},
   kopi:{no:'Ta vare på loggen',en:'Keep your log safe'},
-  kopitekst:{no:'Loggen lagres på denne telefonen. Lagre en kopi innimellom, så mister du den ikke.',en:'The log is saved on this phone. Save a copy now and then, so you do not lose it.'},
+  kopitekst:{no:'Det du skriver, lagres på denne telefonen, og du kan fortsette neste gang du åpner siden. Lagre en kopi innimellom, så mister du ikke loggen. Kopien åpner du her med «Åpne lagret kopi».',en:'What you write is saved on this phone, and you can continue next time you open the page. Save a copy now and then, so you do not lose the log. You open the copy here with «Open saved copy».'},
   lagrekopi:{no:'Lagre en kopi',en:'Save a copy'},
   apnekopi:{no:'Åpne lagret kopi',en:'Open saved copy'},
   kopilagret:{no:'Kopien er lastet ned til Nedlastinger. Finner du den ikke, søk etter «Boliglogg» i Filer.',en:'The copy has been downloaded to Downloads. If you cannot find it, search for «Boliglogg» in Files.'},
