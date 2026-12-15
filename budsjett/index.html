@@ -440,6 +440,7 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 (function(){
   var SIDE = 'soker';
   function tell(path, ev){
+    try { if (localStorage.getItem('skipgc') === 't') return; } catch (x) {}
     var send = function(){ if (window.goatcounter && window.goatcounter.count) { window.goatcounter.count({ path: path, title: path, event: ev }); return true; } return false; };
     if (!send()) { var n = 0, t = setInterval(function(){ if (send() || ++n > 20) clearInterval(t); }, 500); }
   }
@@ -452,10 +453,10 @@ a{color:#1F4E79}a:hover{color:#163A5C}
 })();
 </script>
 <div id="nyversjon" role="status" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#FFF176;color:#1C2430;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;text-align:center;font:600 15px/1.4 system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.2);cursor:pointer">Budsjettverktøyet er oppdatert. Trykk her for å laste inn på nytt.</div>
-<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 15.12.2026 kl. 09.26.</p>
+<p id="sistoppdatert" style="margin:0;padding:16px 24px 24px;text-align:center;font:13px/1.5 system-ui,sans-serif;color:#5A6472">Appen sist oppdatert 15.12.2026 kl. 09.34.</p>
 <script>
 (function () {
-  var STEMPEL = "20261215092637";
+  var STEMPEL = "20261215093440";
   var stripe = document.getElementById('nyversjon'), sist = 0, ny = null;
   function sjekk() {
     if (ny || Date.now() - sist < 60000) return;
@@ -471,6 +472,23 @@ a{color:#1F4E79}a:hover{color:#163A5C}
   window.addEventListener('pageshow', sjekk);
   setInterval(sjekk, 600000);
   setTimeout(sjekk, 5000);
+})();
+</script>
+<script>
+(function () {
+  var n = 0, sist = 0;
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('#versjon, #sistoppdatert')) return;
+    var na = Date.now(); n = (na - sist < 700) ? n + 1 : 1; sist = na;
+    if (n < 3) return;
+    n = 0; var av;
+    try { av = localStorage.getItem('skipgc') === 't'; if (av) localStorage.removeItem('skipgc'); else localStorage.setItem('skipgc', 't'); } catch (x) { return; }
+    var d = document.createElement('div');
+    d.textContent = av ? 'Besøkene dine telles igjen på denne enheten.' : 'Besøkene dine telles ikke lenger på denne enheten.';
+    d.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1C2430;color:#fff;padding:10px 16px;border-radius:8px;font:14px/1.4 system-ui,sans-serif;z-index:2000;max-width:90vw;text-align:center';
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000);
+    if (window.getSelection) window.getSelection().removeAllRanges();
+  });
 })();
 </script>
 </body>
